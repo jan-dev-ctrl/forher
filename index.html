@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>For my old Love</title>
+  <meta name="claude:search" content="A private interactive letter page. Hold a wax seal on a blue envelope to break it, then read five dated letters as turning pages. Each letter has its own mood, with weather effects and ambient sound such as rain or chimes. Looks like a digital love letter or keepsake.">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
@@ -229,11 +230,11 @@
 
   <!-- Background Music Control Widget & Visualizer -->
   <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
-    <div id="audioIndicator" class="hidden sm:flex items-center gap-1.5 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-gray-200 text-xs font-mono text-cobalt-deep shadow-sm">
+    <div id="audioIndicator" aria-hidden="true" class="hidden lg:flex opacity-0 transition-opacity duration-500 items-center gap-1.5 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-gray-200 text-xs font-mono text-cobalt-deep shadow-sm">
       <span class="w-1.5 h-3 bg-cobalt-bright rounded-full animate-pulse"></span>
       <span class="w-1.5 h-4 bg-accent rounded-full animate-pulse delay-100"></span>
       <span class="w-1.5 h-2 bg-cobalt-deep rounded-full animate-pulse delay-200"></span>
-      <span class="ml-1 text-[11px] font-semibold">Soft Melodies</span>
+      <span id="audioLabel" class="ml-1 text-[11px] font-semibold">Soft Melodies</span>
     </div>
 
     <button id="musicToggle" type="button" title="Toggle Ambient Sound" aria-label="Toggle music" class="glass-card shadow-md p-2.5 rounded-full text-cobalt-deep hover:text-cobalt-bright hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center group relative">
@@ -645,42 +646,40 @@
 
   <!-- Audio Synthesizer & Main Script -->
   <script>
-    // --- Audio Synthesizer (Web Audio API) for soft romantic ambient melody ---
+    // --- Audio engine (Web Audio API): melody / rain / chimes ---
     class SoftAudioSynthesizer {
       constructor() {
         this.ctx = null;
         this.isPlaying = false;
+        this.mode = 'melody'; // 'melody' | 'rain' | 'chimes'
         this.timer = null;
-        this.notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23, 293.66, 392.00]; // C, E, G, C5, A, F, D, G
+        this.rain = null;
+        this.melody = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23, 293.66, 392.00];
+        this.chimes = [1046.50, 1318.51, 1567.98, 1760.00, 2093.00]; // C6 E6 G6 A6 C7
       }
 
       init() {
         if (!this.ctx) {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) {
-            this.ctx = new AudioContext();
-          }
+          if (AudioContext) this.ctx = new AudioContext();
         }
       }
 
-      playTone(freq, duration = 2.5, type = 'sine') {
+      playTone(freq, duration = 2.5, type = 'sine', volume = 0.08, attack = 0.4) {
         if (!this.ctx) return;
         try {
+          const t = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-
-          gain.gain.setValueAtTime(0, this.ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.08, this.ctx.currentTime + 0.4);
-          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
-
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(volume, t + attack);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-
-          osc.start();
-          osc.stop(this.ctx.currentTime + duration);
+          osc.start(t);
+          osc.stop(t + duration);
         } catch (e) {
           console.error(e);
         }
@@ -701,37 +700,105 @@
           gain.connect(this.ctx.destination);
           osc.start();
           osc.stop(this.ctx.currentTime + 0.15);
-        } catch(e){}
+        } catch (e) {}
+      }
+
+      // --- Rain: looping filtered white noise with a soft fade in/out ---
+      _startRain() {
+        const rate = this.ctx.sampleRate;
+        const buffer = this.ctx.createBuffer(1, rate * 2, rate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+
+        const highpass = this.ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 600;
+        const lowpass = this.ctx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 7000;
+
+        const gain = this.ctx.createGain();
+        const t = this.ctx.currentTime;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.1, t + 1.5);
+
+        src.connect(highpass);
+        highpass.connect(lowpass);
+        lowpass.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+        this.rain = { src, gain };
+      }
+
+      _stopRain() {
+        if (!this.rain) return;
+        const { src, gain } = this.rain;
+        this.rain = null;
+        const t = this.ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(gain.gain.value, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.8);
+        src.stop(t + 0.9);
+      }
+
+      // --- Melody / chimes: scheduled note loop ---
+      _startNotes() {
+        let step = 0;
+        const tick = () => {
+          if (!this.isPlaying) return;
+          let wait;
+          if (this.mode === 'chimes') {
+            const f = this.chimes[Math.floor(Math.random() * this.chimes.length)];
+            this.playTone(f, 4, 'sine', 0.05, 0.01);
+            this.playTone(f * 2.76, 2, 'sine', 0.012, 0.005); // bell-like overtone
+            wait = 1400 + Math.random() * 2200;
+          } else {
+            this.playTone(this.melody[step++ % this.melody.length], 3.0);
+            wait = 1200;
+          }
+          this.timer = setTimeout(tick, wait);
+        };
+        tick();
+      }
+
+      _stopLayers() {
+        clearTimeout(this.timer);
+        this.timer = null;
+        this._stopRain();
+      }
+
+      _startLayer() {
+        this._stopLayers();
+        if (!this.isPlaying || !this.ctx) return;
+        if (this.mode === 'rain') this._startRain();
+        else this._startNotes();
+      }
+
+      setMode(mode) {
+        if (mode === this.mode) return;
+        this.mode = mode;
+        this._startLayer();
       }
 
       startMelody() {
         this.init();
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         this.isPlaying = true;
-        let step = 0;
-        const nextNote = () => {
-          if (!this.isPlaying) return;
-          const note = this.notes[step % this.notes.length];
-          this.playTone(note, 3.0, 'sine');
-          step++;
-          this.timer = setTimeout(nextNote, 1200);
-        };
-        nextNote();
+        this._startLayer();
       }
 
       stopMelody() {
         this.isPlaying = false;
-        if (this.timer) clearTimeout(this.timer);
+        this._stopLayers();
       }
 
       toggle() {
-        if (this.isPlaying) {
-          this.stopMelody();
-        } else {
-          this.startMelody();
-        }
+        if (this.isPlaying) this.stopMelody();
+        else this.startMelody();
         return this.isPlaying;
       }
     }
@@ -742,20 +809,27 @@
     const musicBtn = document.getElementById('musicToggle');
     const musicIcon = document.getElementById('musicIcon');
     const audioIndicator = document.getElementById('audioIndicator');
+    const audioLabel = document.getElementById('audioLabel');
 
     musicBtn.addEventListener('click', () => {
       const active = audioSynth.toggle();
-      if (active) {
-        musicIcon.textContent = 'volume_up';
-        musicBtn.classList.add('bg-cobalt-bright', 'text-white');
-        musicBtn.classList.remove('glass-card', 'text-cobalt-deep');
-        if (audioIndicator) audioIndicator.classList.remove('hidden');
-      } else {
-        musicIcon.textContent = 'music_note';
-        musicBtn.classList.remove('bg-cobalt-bright', 'text-white');
-        musicBtn.classList.add('glass-card', 'text-cobalt-deep');
-        if (audioIndicator) audioIndicator.classList.add('hidden');
-      }
+      musicIcon.textContent = active ? 'volume_up' : 'music_note';
+      musicBtn.classList.toggle('bg-cobalt-bright', active);
+      musicBtn.classList.toggle('text-white', active);
+      musicBtn.classList.toggle('glass-card', !active);
+      musicBtn.classList.toggle('text-cobalt-deep', !active);
+      if (audioIndicator) audioIndicator.classList.toggle('opacity-0', !active);
+    });
+
+    // Sound follows the letter being read (event fired by the page-turn script)
+    const MOOD_AUDIO = {
+      0: { mode: 'rain',   label: 'Soft Rain' },      // March 14
+      4: { mode: 'chimes', label: 'Quiet Chimes' }    // December 25
+    };
+    document.addEventListener('letter-mood', e => {
+      const { mode, label } = MOOD_AUDIO[e.detail] || { mode: 'melody', label: 'Soft Melodies' };
+      audioSynth.setMode(mode);
+      if (audioLabel) audioLabel.textContent = label;
     });
 
     // --- Ambient Particle Canvas (Floating Stars & Hearts) ---
@@ -1149,47 +1223,6 @@
     if (backToEnvelopeBtn) backToEnvelopeBtn.addEventListener('click', showEnvelope);
     const replayBtn = document.getElementById('replayBtn');
     if (replayBtn) replayBtn.addEventListener('click', foldAndSeal);
-
-    // --- Interactive Accordion Cards ---
-    function toggleMemory(id) {
-      audioSynth.playPopSound();
-      const body = document.getElementById(`memBody${id}`);
-      const chevron = document.getElementById(`memChevron${id}`);
-      if (body) {
-        const isHidden = body.classList.contains('hidden');
-        body.classList.toggle('hidden');
-        if (chevron) {
-          chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-      }
-    }
-
-    // --- Wishing Star Feature ---
-    let wishCount = 0;
-    const wishBtn = document.getElementById('wishBtn');
-    const wishCounter = document.getElementById('wishCounter');
-    const wishMsg = document.getElementById('wishMsg');
-
-    const wishes = [
-      "✨ A star released into the sky for Rhian's happiness...",
-      "✨ Wishing you peaceful days and sweet smiles...",
-      "✨ May your dreams unfold beautifully...",
-      "✨ Sending warmth across the miles...",
-      "✨ May you always feel cherished and valued..."
-    ];
-
-    if (wishBtn) {
-      wishBtn.addEventListener('click', () => {
-        wishCount++;
-        audioSynth.playPopSound();
-        triggerBurst();
-
-        wishCounter.textContent = `${wishCount} Star${wishCount > 1 ? 's' : ''} Released`;
-        wishMsg.textContent = wishes[(wishCount - 1) % wishes.length];
-        wishMsg.classList.remove('opacity-0');
-      });
-    }
-
   </script>
   <script>
 /* page-turn.js: one page per date, side timeline, and a mood for each letter.
@@ -1343,6 +1376,7 @@
   }
 
   function setMood(i) {
+    document.dispatchEvent(new CustomEvent('letter-mood', { detail: i }));
     skies.forEach((sky, n) => { sky.style.opacity = n === i ? '1' : '0'; });
     document.body.classList.toggle('pt-reading', i !== null);
     clearTimeout(swap);
@@ -1418,9 +1452,9 @@
     flipping = false;
   }
 
-  function reset() {
-    current = 0;
-    pages.forEach((p, i) => { p.classList.toggle('is-visible', i === 0); p.scrollTop = 0; });
+  // Shows the page the reader stopped on (instead of always jumping back to March)
+  function showCurrent() {
+    pages.forEach((p, i) => p.classList.toggle('is-visible', i === current));
     refresh();
   }
 
@@ -1455,7 +1489,7 @@
 
   // ---------- Hook into the envelope animations ----------
   // Called by openEnvelope() before it builds the unfolding paper
-  window.prepareReveal = () => { reset(); reveal(pages[0]); };
+  window.prepareReveal = () => { showCurrent(); reveal(pages[current]); };
 
   // Keep the folding paper showing the same scroll position as the real page
   const fold = window.buildFoldedPaper;
@@ -1474,11 +1508,11 @@
     const hidden = section.classList.contains('hidden');
     if (hidden === wasHidden) return;
     wasHidden = hidden;
-    if (!hidden && calm()) reset();
+    if (!hidden && calm()) showCurrent();
     setMood(hidden ? null : current);
   }).observe(section, { attributes: true, attributeFilter: ['class'] });
 
-  reset();
+  showCurrent();
 })();
   </script>
 </body>
