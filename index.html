@@ -117,7 +117,8 @@
     }
 
     .is-opening .letter-peek {
-      transform: translateY(-90px) scale(1.02);
+      transition-delay: 450ms;
+      transform: translateY(-72%) scale(1.02);
       opacity: 1;
     }
 
@@ -161,6 +162,64 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #2E60E8;
     }
+    /* Letter unfolding into the page */
+    .unfold-paper {
+      position: fixed;
+      z-index: 45;
+      transform-origin: 0 0;
+      pointer-events: none;
+      filter: drop-shadow(0 18px 30px rgba(11, 35, 104, 0.25));
+    }
+    .unfold-panel {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      transform-style: preserve-3d;
+    }
+    .unfold-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #FFFFFF;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .unfold-back {
+      transform: rotateX(180deg);
+      background: #FCF9F4;
+      border: 1px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hold-to-break wax seal */
+    .wax-seal {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .seal-ring {
+      position: absolute;
+      inset: -9px;
+      border-radius: 9999px;
+      background: conic-gradient(#F59E0B var(--hold, 0%), transparent 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      pointer-events: none;
+    }
+    .seal-holding { animation: seal-shake 140ms linear infinite; }
+    @keyframes seal-shake {
+      0%, 100% { margin-left: 0; }
+      25% { margin-left: -1.5px; }
+      75% { margin-left: 1.5px; }
+    }
+
+    /* Paragraphs that appear while scrolling */
+    .reveal { transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal-wait { opacity: 0; transform: translateY(18px); }
+
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary min-h-screen relative overflow-x-hidden paper-texture">
@@ -241,7 +300,7 @@
             <!-- Coral Wax Seal with Initial 'R' -->
             <div class="wax-seal absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 rounded-full bg-accent text-white shadow-xl border-2 border-white/30 flex flex-col items-center justify-center group-hover:scale-110 group-active:scale-95">
               <span class="font-script text-2xl font-bold leading-none text-white drop-shadow">R</span>
-              <span class="text-[9px] font-mono tracking-widest uppercase opacity-80 -mt-1">PRESS</span>
+              <span class="text-[9px] font-mono tracking-widest uppercase opacity-80 -mt-1">HOLD</span>
             </div>
           </button>
         </div>
@@ -252,8 +311,8 @@
             <span class="material-symbols-outlined text-lg">mail</span>
             <span>Open Letter</span>
           </button>
-          <span class="font-mono text-xs text-light-on-surface-muted">
-            Sealed with respect & genuine care
+          <span id="envelopeHint" aria-live="polite" class="font-mono text-xs text-light-on-surface-muted text-center">
+            Hold the seal to break it
           </span>
         </div>
       </section>
@@ -298,7 +357,55 @@
           </p>
         </header>
 
-        <!-- Letter Entry 1 : August 10, 2026 -->
+        <!-- Letter Entry 1 : March 14, 2026 -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center gap-3 py-2">
+            <span class="h-px flex-1 bg-amber-100"></span>
+            <span class="font-mono text-[11px] font-semibold tracking-widest uppercase text-cobalt-deep">March 14, 2026</span>
+            <span class="h-px flex-1 bg-amber-100"></span>
+          </div>
+          <div class="flex flex-col gap-4 font-body text-sm md:text-base leading-relaxed text-gray-700">
+            <p class="first-letter:text-3xl first-letter:font-display first-letter:font-bold first-letter:text-cobalt-bright first-letter:mr-1 first-letter:float-left">
+              It has really been hard lately. I thought I had already moved on, but I guess I haven’t. All the moments we had and the memories we shared keep playing in my head nonstop—morning, afternoon, and night, no matter where I am. I don’t know how to escape this situation, and that’s when I realized that I still love you.
+            </p>
+            <p>
+              I know my words are not enough for you to forgive me. I’m not asking you to come back, because I know you probably don’t have peace with me anymore. But I truly want you to have the peace and love you deserve, even if it means being with someone new—you deserve that. I always pray for your safety, for your peace, and for a good path toward your success. Even if I’m not by your side anymore, I hope you find the peace and security you need.
+            </p>
+            <p>
+              I know you probably blocked me here or something, but this is the only place where I can express how I feel. I don’t have anyone on my side right now. I chose to fight these feelings alone, and no one else knows about it.
+            </p>
+            <p>
+              The pain is different whenever I remember you—the memories we created together, from the first time we met and spent time together until the last time we saw each other and our last conversation. I keep replaying what really happened during that last moment. All I know and remember is that we were both angry and chose to end things quickly. We didn’t even think twice or three times about it, and that’s one of the mistakes I know I made. I admit that.
+            </p>
+            <p>
+              It just hurts so much to see that the 16 months we spent together and the 11 months of our relationship suddenly feel like nothing. That hurts a lot for me because I truly loved you. I loved you sincerely. All the plans we made still haunt me. The promises and everything we talked about will always stay in my memory, and it hurts so much to know that we’re already over.
+            </p>
+            <p>
+              I still can’t accept it. It feels so heavy. I cry almost every day because of it. I don’t even know what to do anymore, and honestly, I feel like I can’t handle it. Whenever I remember you, I try to distract myself. I’ve been trying to learn a new coding language just to keep myself busy, and I’m also working on my final project. I program with a heavy heart. Sometimes it helps because it distracts me for a while, but once I’m done, everything suddenly flashes back in my mind. Then I can’t sleep again, and I end up waiting for the morning to come.
+            </p>
+            <p>
+              It’s really hard. For three months now, I’ve been sleeping in the morning. My eating schedule isn’t normal anymore either. What’s happening to me right now is really difficult. Still, I try to be brave and act like nothing happened whenever I go out or go to school. Even at school, those thoughts still happen to me, so I just focus on my classes as much as I can so I won’t remember everything.
+            </p>
+            <p>
+              I thought I was already making progress in moving on, but when February started, the memories of us came back again. I suffered a lot during December, and during New Year I told myself that I was already over you. I thought January was the start of my progress in moving on, but it turns out I was just distracted by everything that was happening around me.
+            </p>
+            <p>
+              It all started again on my birthday. I was sad, but at the same time I was happy. I was sad because I remembered when you and the others surprised me before, and it really made my day. It was the first time someone celebrated my birthday like that. I usually don’t like celebrations, but what you did for me is something I will never forget. Thank you so much for that. Thank you for making my birthday special in 2025. I truly appreciate it.
+            </p>
+            <p>
+              I tried not to cry that day because I wasn’t ready to cry in front of everyone—especially in front of you.
+            </p>
+          </div>
+        </section>
+
+        <!-- Ornament Divider between entries -->
+        <div class="flex items-center justify-center gap-3 py-4" aria-hidden="true">
+          <span class="h-px w-10 bg-amber-200"></span>
+          <span class="material-symbols-outlined text-accent text-base" style="font-variation-settings: 'FILL' 1;">favorite</span>
+          <span class="h-px w-10 bg-amber-200"></span>
+        </div>
+
+        <!-- Letter Entry 2 : August 10, 2026 -->
         <section class="flex flex-col gap-3">
           <div class="flex items-center gap-3 py-2">
             <span class="h-px flex-1 bg-amber-100"></span>
@@ -342,56 +449,8 @@
             <p>
               and if someday you remember me, i hope you remember me with a little kindness. i miss you. but more than anything, i hope you’re happy.
             </p>
-            <p class="font-script text-lg text-accent">
+            <p>
               take care of yourself, always. 😊
-            </p>
-          </div>
-        </section>
-
-        <!-- Ornament Divider between entries -->
-        <div class="flex items-center justify-center gap-3 py-4" aria-hidden="true">
-          <span class="h-px w-10 bg-amber-200"></span>
-          <span class="material-symbols-outlined text-accent text-base" style="font-variation-settings: 'FILL' 1;">favorite</span>
-          <span class="h-px w-10 bg-amber-200"></span>
-        </div>
-
-        <!-- Letter Entry 2 : March 14, 2026 -->
-        <section class="flex flex-col gap-3">
-          <div class="flex items-center gap-3 py-2">
-            <span class="h-px flex-1 bg-amber-100"></span>
-            <span class="font-mono text-[11px] font-semibold tracking-widest uppercase text-cobalt-deep">March 14, 2026</span>
-            <span class="h-px flex-1 bg-amber-100"></span>
-          </div>
-          <div class="flex flex-col gap-4 font-body text-sm md:text-base leading-relaxed text-gray-700">
-            <p class="first-letter:text-3xl first-letter:font-display first-letter:font-bold first-letter:text-cobalt-bright first-letter:mr-1 first-letter:float-left">
-              It has really been hard lately. I thought I had already moved on, but I guess I haven’t. All the moments we had and the memories we shared keep playing in my head nonstop—morning, afternoon, and night, no matter where I am. I don’t know how to escape this situation, and that’s when I realized that I still love you.
-            </p>
-            <p>
-              I know my words are not enough for you to forgive me. I’m not asking you to come back, because I know you probably don’t have peace with me anymore. But I truly want you to have the peace and love you deserve, even if it means being with someone new—you deserve that. I always pray for your safety, for your peace, and for a good path toward your success. Even if I’m not by your side anymore, I hope you find the peace and security you need.
-            </p>
-            <p>
-              I know you probably blocked me here or something, but this is the only place where I can express how I feel. I don’t have anyone on my side right now. I chose to fight these feelings alone, and no one else knows about it.
-            </p>
-            <p>
-              The pain is different whenever I remember you—the memories we created together, from the first time we met and spent time together until the last time we saw each other and our last conversation. I keep replaying what really happened during that last moment. All I know and remember is that we were both angry and chose to end things quickly. We didn’t even think twice or three times about it, and that’s one of the mistakes I know I made. I admit that.
-            </p>
-            <p>
-              It just hurts so much to see that the 16 months we spent together and the 11 months of our relationship suddenly feel like nothing. That hurts a lot for me because I truly loved you. I loved you sincerely. All the plans we made still haunt me. The promises and everything we talked about will always stay in my memory, and it hurts so much to know that we’re already over.
-            </p>
-            <p>
-              I still can’t accept it. It feels so heavy. I cry almost every day because of it. I don’t even know what to do anymore, and honestly, I feel like I can’t handle it. Whenever I remember you, I try to distract myself. I’ve been trying to learn a new coding language just to keep myself busy, and I’m also working on my final project. I program with a heavy heart. Sometimes it helps because it distracts me for a while, but once I’m done, everything suddenly flashes back in my mind. Then I can’t sleep again, and I end up waiting for the morning to come.
-            </p>
-            <p>
-              It’s really hard. For three months now, I’ve been sleeping in the morning. My eating schedule isn’t normal anymore either. What’s happening to me right now is really difficult. Still, I try to be brave and act like nothing happened whenever I go out or go to school. Even at school, those thoughts still happen to me, so I just focus on my classes as much as I can so I won’t remember everything.
-            </p>
-            <p>
-              I thought I was already making progress in moving on, but when February started, the memories of us came back again. I suffered a lot during December, and during New Year I told myself that I was already over you. I thought January was the start of my progress in moving on, but it turns out I was just distracted by everything that was happening around me.
-            </p>
-            <p>
-              It all started again on my birthday. I was sad, but at the same time I was happy. I was sad because I remembered when you and the others surprised me before, and it really made my day. It was the first time someone celebrated my birthday like that. I usually don’t like celebrations, but what you did for me is something I will never forget. Thank you so much for that. Thank you for making my birthday special in 2025. I truly appreciate it.
-            </p>
-            <p class="font-script text-lg text-accent">
-              I tried not to cry that day because I wasn’t ready to cry in front of everyone—especially in front of you.
             </p>
           </div>
         </section>
@@ -444,7 +503,7 @@
             <p>
               Happy birthday once again. Take care of yourself always. I hope this new chapter of your life brings you nothing but good things. You deserve happiness, success, and all the wonderful things life has to offer.
             </p>
-            <p class="font-script text-lg text-accent">
+            <p>
               And though life has moved forward, a part of me will always be grateful that our paths crossed.
             </p>
           </div>
@@ -457,7 +516,61 @@
           <span class="h-px w-10 bg-amber-200"></span>
         </div>
 
-        <!-- Letter Entry 4 : December 25, 2026 -->
+        <!-- Letter Entry 4 : December 14, 2026 -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center gap-3 py-2">
+            <span class="h-px flex-1 bg-amber-100"></span>
+            <span class="font-mono text-[11px] font-semibold tracking-widest uppercase text-cobalt-deep">December 14, 2026</span>
+            <span class="h-px flex-1 bg-amber-100"></span>
+          </div>
+          <div class="flex flex-col gap-4 font-body text-sm md:text-base leading-relaxed text-gray-700">
+            <p class="first-letter:text-3xl first-letter:font-display first-letter:font-bold first-letter:text-cobalt-bright first-letter:mr-1 first-letter:float-left">
+              I cannot believe how fast time goes by. It's already been a year since we broke up.
+            </p>
+            <p>
+              I still find myself wondering what would have happened if our love hadn't faded and we hadn't gone our separate ways. Would we still be together until now? Would we still be happy, making memories, and experiencing life side by side if things had turned out differently that day?
+            </p>
+            <p>
+              Sometimes, I wonder how different our lives would be if we had chosen to stay, if we had held on a little longer, and if things had worked out between us. Would we still be celebrating little achievements together? Would we still be each other's safe place after a long and exhausting day? Would I still be the person you run to whenever something good or bad happens in your life?
+            </p>
+            <p>
+              I often think about the little things, too. The random conversations, the silly jokes, the late-night talks, the moments when doing absolutely nothing felt special simply because I was doing them with you. I never thought those ordinary moments would eventually become memories that I would look back on and miss.
+            </p>
+            <p>
+              It's strange how a whole year can pass, yet some memories still feel like they happened just yesterday. So much has changed since then. We've experienced things separately, met different people, and probably become different versions of ourselves. I wonder how you've been, what you've been doing, what makes you happy nowadays, and whether life has been treating you well.
+            </p>
+            <p>
+              I also wonder if there are moments when you remember us, even just for a little while. Do you ever look back at our old pictures? Do certain songs remind you of the memories we shared? Do you ever find yourself remembering the little things about us, too? I guess I'll never really know the answers to those questions.
+            </p>
+            <p>
+              There are days when I wish I could go back, not necessarily to change everything, but simply to experience those moments one more time. To hear your laugh, to have our usual conversations, and to feel the happiness of having you around. If only I had known that some of those ordinary days would become the memories I would miss the most, I probably would have appreciated every second a little more.
+            </p>
+            <p>
+              I know we cannot turn back time, and I know that life doesn't always give us the ending we once imagined. Maybe we met each other to experience a kind of love that would teach us something about ourselves. Maybe we were meant to be part of each other's lives for only a certain amount of time. Still, that doesn't change the fact that I genuinely wished we could have lasted longer.
+            </p>
+            <p>
+              I hope you're doing well. I hope you're achieving the things you once dreamed of, taking care of yourself, and finding happiness in the little things. I hope life gives you all the beautiful things you deserve, even if I am no longer the person beside you to witness them.
+            </p>
+            <p>
+              A year has passed, and here I am, still looking back at a chapter of my life that I once thought would never end. I don't know if I'll ever completely stop wondering about the life we could have had, but I know that what we shared will always be a meaningful part of my story.
+            </p>
+            <p>
+              It's funny how someone can go from being a part of your everyday life to becoming someone you can only wonder about from a distance.
+            </p>
+            <p>
+              And perhaps that's what makes this anniversary a little bittersweet. We once had so many plans, dreams, and tomorrows together. Now, all I can do is look back at the yesterdays we shared and wonder what happened to the future we once imagined.
+            </p>
+          </div>
+        </section>
+
+        <!-- Ornament Divider between entries -->
+        <div class="flex items-center justify-center gap-3 py-4" aria-hidden="true">
+          <span class="h-px w-10 bg-amber-200"></span>
+          <span class="material-symbols-outlined text-accent text-base" style="font-variation-settings: 'FILL' 1;">favorite</span>
+          <span class="h-px w-10 bg-amber-200"></span>
+        </div>
+
+        <!-- Letter Entry 5 : December 25, 2026 -->
         <section class="flex flex-col gap-3">
           <div class="flex items-center gap-3 py-2">
             <span class="h-px flex-1 bg-amber-100"></span>
@@ -501,7 +614,7 @@
             <p>
               Maybe some people leave our lives, but the impact they leave behind stays with us in ways we don't always understand. And although I can't go back to those days, I'm grateful that I got to experience them with you.
             </p>
-            <p class="font-script text-lg text-accent">
+            <p>
               Merry Christmas once again. Please take care of yourself. I hope this holiday season gives you countless reasons to smile, and I hope the coming year brings you closer to everything you've been praying and working for. Wherever life takes you, I genuinely hope you're happy. You deserve good things, and I hope you receive them.
             </p>
           </div>
@@ -519,15 +632,9 @@
           <!-- Interactive Action Buttons -->
           <div class="flex flex-col sm:flex-row gap-2 mt-2">
             <button id="replayBtn" type="button" class="flex-1 py-3 rounded-full bg-light-surface-low text-cobalt-deep border border-cobalt-bright/30 font-medium text-xs hover:bg-light-surface-container active:scale-95 transition-all flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">replay</span>
-              <span>Replay Envelope</span>
-            </button>
-
-            <button id="saveKeepsakeBtn" type="button" class="flex-1 py-3 rounded-full bg-accent text-white font-medium text-xs shadow hover:bg-accent-hover active:scale-95 transition-all flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">bookmark</span>
-              <span id="saveBtnText">Save Keepsake</span>
-            </button>
-          </div>
+              <span class="material-symbols-outlined text-sm">mark_email_read</span>
+              <span>Fold &amp; Seal the Letter</span>
+            </button>          </div>
         </footer>
 
       </article>
@@ -738,9 +845,117 @@
 
     let isOpened = false;
 
-    function openEnvelope() {
-      if (isOpened) return;
+    const letterPeek = document.getElementById('letterPeekCard');
+    const letterPage = letterSection.querySelector('article');
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    // Builds a letter folded in three; each panel shows one third of the real page
+    function buildFoldedPaper(rect, height, offset = 0) {
+      const third = height / 3;
+      const paper = document.createElement('div');
+      paper.className = 'unfold-paper';
+      paper.setAttribute('aria-hidden', 'true');
+      Object.assign(paper.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: height + 'px' });
+
+      const panels = [0, 1, 2].map(i => {
+        const panel = document.createElement('div');
+        panel.className = 'unfold-panel';
+        Object.assign(panel.style, { top: i * third + 'px', height: third + 0.5 + 'px' });
+
+        const front = document.createElement('div');
+        front.className = 'unfold-face';
+        const copy = letterPage.cloneNode(true);
+        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        Object.assign(copy.style, { position: 'absolute', left: '0', top: -(offset + i * third) + 'px', width: rect.width + 'px', boxShadow: 'none' });
+        front.appendChild(copy);
+        panel.appendChild(front);
+
+        if (i !== 1) {
+          const back = document.createElement('div');
+          back.className = 'unfold-face unfold-back';
+          if (i === 0) back.innerHTML = '<span class="font-display italic text-2xl text-cobalt-deep">Dear Rhian</span>';
+          panel.appendChild(back);
+          panel.style.transformOrigin = i === 0 ? 'bottom center' : 'top center';
+          panel.style.transform = `perspective(1400px) rotateX(${i === 0 ? -180 : 180}deg)`;
+          panel.style.zIndex = i === 0 ? 3 : 2;
+        }
+        paper.appendChild(panel);
+        return panel;
+      });
+
+      return { paper, panels, third };
+    }
+
+    function unfoldPanel(panel, from, to = 0) {
+      const animation = panel.animate(
+        [{ transform: `perspective(1400px) rotateX(${from}deg)` }, { transform: `perspective(1400px) rotateX(${to}deg)` }],
+        { duration: 750, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' }
+      );
+      return animation.finished;
+    }
+
+    const seal = document.querySelector('.wax-seal');
+    const hint = document.getElementById('envelopeHint');
+    let busy = false;
+    let revealObserver = null;
+    let sealPieces = [];
+
+    // Hide only the paragraphs still below the screen, then fade them in on scroll
+    function prepareReveal() {
+      if (revealObserver) revealObserver.disconnect();
+      const items = letterPage.querySelectorAll('section p, section > div:first-child, footer');
+      items.forEach(el => el.classList.remove('reveal', 'reveal-wait'));
+      if (!('IntersectionObserver' in window)) return;
+      revealObserver = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach((e, i) => {
+          e.target.style.transitionDelay = i * 120 + 'ms';
+          e.target.classList.remove('reveal-wait');
+          revealObserver.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      const below = [...items].filter(el => el.getBoundingClientRect().top > window.innerHeight);
+      below.forEach(el => {
+        el.classList.add('reveal-wait');
+        el.offsetHeight;
+        el.classList.add('reveal');
+        revealObserver.observe(el);
+      });
+    }
+
+    // Splits the wax seal into two halves that fall away
+    async function breakSeal() {
+      if (!Element.prototype.animate) return;
+      const left = 'polygon(0 0, 56% 0, 44% 28%, 58% 50%, 42% 74%, 52% 100%, 0 100%)';
+      const right = 'polygon(56% 0, 100% 0, 100% 100%, 52% 100%, 42% 74%, 58% 50%, 44% 28%)';
+      sealPieces = [left, right].map(shape => {
+        const piece = seal.cloneNode(true);
+        piece.querySelector('.seal-ring')?.remove();
+        piece.style.clipPath = shape;
+        piece.style.pointerEvents = 'none';
+        seal.parentNode.appendChild(piece);
+        return piece;
+      });
+      seal.style.visibility = 'hidden';
+      await Promise.all(sealPieces.map((piece, i) => {
+        const side = i === 0 ? -1 : 1;
+        return piece.animate([
+          { opacity: 1, translate: '0 0', rotate: '0deg' },
+          { opacity: 1, translate: `${side * 14}px -4px`, rotate: `${side * 8}deg`, offset: 0.35 },
+          { opacity: 0, translate: `${side * 44}px 90px`, rotate: `${side * 40}deg` }
+        ], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished;
+      }));
+    }
+
+    function resetSeal() {
+      sealPieces.forEach(piece => piece.remove());
+      sealPieces = [];
+      seal.style.visibility = '';
+    }
+
+    async function openEnvelope() {
+      if (isOpened || busy) return;
       isOpened = true;
+      busy = true;
 
       // Play sound effect & audio synth if not already playing
       audioSynth.playPopSound();
@@ -748,50 +963,192 @@
         musicBtn.click();
       }
 
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+
+      // 1. Seal breaks, flap opens and the letter slides out of the envelope
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!calm) await breakSeal();
       stage.classList.add('is-opening');
       if (sparkleBurst) sparkleBurst.classList.remove('opacity-0');
       triggerBurst();
+      await wait(calm ? 300 : 1500);
 
-      setTimeout(() => {
-        // Transition smooth to letter
-        envelopeSection.classList.add('opacity-0');
-        setTimeout(() => {
-          envelopeSection.classList.add('hidden');
-          letterSection.classList.remove('hidden');
-          setTimeout(() => {
-            letterSection.classList.remove('opacity-0');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }, 50);
-        }, 400);
-      }, 750);
+      const start = letterPeek.getBoundingClientRect();
+
+      // 2. Lay out the letter page (still invisible) to know where the paper must land
+      envelopeSection.classList.add('hidden', 'opacity-0');
+      letterSection.style.transition = 'none';
+      letterSection.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      if (!calm) {
+        prepareReveal();
+        const rect = letterPage.getBoundingClientRect();
+        const height = Math.min(rect.height, window.innerHeight - rect.top - 16);
+        const { paper, panels, third } = buildFoldedPaper(rect, height);
+        const scaleX = start.width / rect.width;
+        const scaleY = start.height / third;
+        const from = `translate(${start.left - rect.left}px, ${start.top - rect.top - third * scaleY}px) scale(${scaleX}, ${scaleY})`;
+        document.body.appendChild(paper);
+
+        // 3. The folded letter leaves the envelope, then unfolds top and bottom
+        await paper.animate(
+          [{ transform: from }, { transform: 'translate(0px, 0px) scale(1, 1)' }],
+          { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+        ).finished;
+        await unfoldPanel(panels[0], -180);
+        await unfoldPanel(panels[2], 180);
+
+        // 4. The unfolded paper becomes the letter page
+        letterSection.style.transition = '';
+        letterSection.classList.remove('opacity-0');
+        await wait(700);
+        await paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished;
+        paper.remove();
+      } else {
+        letterSection.style.transition = '';
+        letterSection.classList.remove('opacity-0');
+      }
+      busy = false;
     }
 
-    if (envelopeTrigger) envelopeTrigger.addEventListener('click', openEnvelope);
+    // --- Hold the wax seal to break it ---
+    const ring = document.createElement('span');
+    ring.className = 'seal-ring';
+    seal.appendChild(ring);
+    seal.style.pointerEvents = 'auto';
+
+    const HOLD_MS = 900;
+    let holdFrame = null;
+
+    function stopHold() {
+      cancelAnimationFrame(holdFrame);
+      holdFrame = null;
+      seal.classList.remove('seal-holding');
+      seal.style.setProperty('--hold', '0%');
+    }
+
+    seal.addEventListener('pointerdown', event => {
+      if (busy || isOpened || event.button !== 0) return;
+      stopHold();
+      const began = performance.now();
+      seal.classList.add('seal-holding');
+      const tick = now => {
+        const progress = Math.max(0, Math.min((now - began) / HOLD_MS, 1));
+        seal.style.setProperty('--hold', progress * 100 + '%');
+        if (progress < 1) {
+          holdFrame = requestAnimationFrame(tick);
+        } else {
+          stopHold();
+          if (navigator.vibrate) navigator.vibrate(40);
+          openEnvelope();
+        }
+      };
+      holdFrame = requestAnimationFrame(tick);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(type => seal.addEventListener(type, stopHold));
+    seal.addEventListener('contextmenu', event => event.preventDefault());
+
+    // A quick tap only gives a hint; keyboard users open it right away
+    envelopeTrigger.addEventListener('click', event => {
+      if (event.detail === 0) openEnvelope();
+      else if (!isOpened) hint.textContent = 'Press and hold the seal until the ring is full';
+    });
     if (openEnvelopeBtn) openEnvelopeBtn.addEventListener('click', openEnvelope);
 
-    if (backToEnvelopeBtn) {
-      backToEnvelopeBtn.addEventListener('click', () => {
-        letterSection.classList.add('opacity-0');
+    // --- Going back to the envelope ---
+    function showEnvelope() {
+      if (busy) return;
+      busy = true;
+      letterSection.classList.add('opacity-0');
+      setTimeout(() => {
+        letterSection.classList.add('hidden');
+        envelopeSection.classList.remove('hidden');
         setTimeout(() => {
-          letterSection.classList.add('hidden');
-          envelopeSection.classList.remove('hidden');
-          setTimeout(() => {
-            envelopeSection.classList.remove('opacity-0');
-            stage.classList.remove('is-opening');
-            if (sparkleBurst) sparkleBurst.classList.add('opacity-0');
-            isOpened = false;
-          }, 50);
-        }, 400);
-      });
+          envelopeSection.classList.remove('opacity-0');
+          stage.classList.remove('is-opening');
+          if (sparkleBurst) sparkleBurst.classList.add('opacity-0');
+          resetSeal();
+          isOpened = false;
+          busy = false;
+        }, 50);
+      }, 400);
     }
 
-    // Replay Envelope Button
-    const replayBtn = document.getElementById('replayBtn');
-    if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        if (backToEnvelopeBtn) backToEnvelopeBtn.click();
-      });
+    // The letter folds up, slips back into the envelope and is sealed again
+    async function foldAndSeal() {
+      if (busy) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+      if (calm) return showEnvelope();
+      busy = true;
+      audioSynth.playPopSound();
+
+      const page = letterPage.getBoundingClientRect();
+      const top = Math.max(page.top, 12);
+      const height = Math.min(page.bottom, window.innerHeight - 12) - top;
+      letterPage.querySelectorAll('.reveal-wait').forEach(el => el.classList.remove('reveal', 'reveal-wait'));
+      const { paper, panels, third } = buildFoldedPaper({ left: page.left, top, width: page.width }, height, top - page.top);
+      panels.forEach(panel => { panel.style.transform = 'none'; });
+      document.body.appendChild(paper);
+
+      letterSection.style.transition = 'none';
+      letterSection.classList.add('opacity-0');
+
+      // 1. Fold the bottom, then the top
+      await unfoldPanel(panels[2], 0, 180);
+      await unfoldPanel(panels[0], 0, -180);
+
+      // 2. Bring back the open envelope
+      letterSection.classList.add('hidden');
+      letterSection.style.transition = '';
+      sparkleBurst.classList.add('opacity-0');
+      resetSeal();
+      seal.style.visibility = 'hidden';
+      const flap = stage.querySelector('.envelope-flap');
+      [envelopeSection, letterPeek, flap].forEach(el => { el.style.transition = 'none'; });
+      envelopeSection.classList.remove('hidden', 'opacity-0');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const end = letterPeek.getBoundingClientRect();
+      letterPeek.style.visibility = 'hidden';
+
+      // 3. The folded letter flies to the envelope
+      const scaleX = end.width / page.width;
+      const scaleY = end.height / third;
+      const to = `translate(${end.left - page.left}px, ${end.top - top - third * scaleY}px) scale(${scaleX}, ${scaleY})`;
+      await paper.animate(
+        [{ transform: 'translate(0px, 0px) scale(1, 1)' }, { transform: to }],
+        { duration: 800, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' }
+      ).finished;
+      letterPeek.style.visibility = '';
+      await paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished;
+      paper.remove();
+
+      // 4. It slips inside, the flap closes and a new seal is stamped
+      letterPeek.style.transition = '';
+      letterPeek.style.transitionDelay = '0s';
+      letterPeek.style.transform = 'translateY(0) scale(1)';
+      await wait(750);
+      flap.style.transition = '';
+      stage.classList.remove('is-opening');
+      await wait(650);
+      letterPeek.style.transform = '';
+      letterPeek.style.transitionDelay = '';
+      envelopeSection.style.transition = '';
+      seal.style.visibility = '';
+      await seal.animate(
+        [{ opacity: 0, scale: '2.2' }, { opacity: 1, scale: '0.9', offset: 0.7 }, { opacity: 1, scale: '1' }],
+        { duration: 450, easing: 'ease-in' }
+      ).finished;
+      audioSynth.playPopSound();
+      triggerBurst();
+      hint.textContent = 'Sealed again. Hold the seal to reread it';
+      isOpened = false;
+      busy = false;
     }
+
+    if (backToEnvelopeBtn) backToEnvelopeBtn.addEventListener('click', showEnvelope);
+    const replayBtn = document.getElementById('replayBtn');
+    if (replayBtn) replayBtn.addEventListener('click', foldAndSeal);
 
     // --- Interactive Accordion Cards ---
     function toggleMemory(id) {
@@ -833,24 +1190,296 @@
       });
     }
 
-    // Save Keepsake Button
-    const saveKeepsakeBtn = document.getElementById('saveKeepsakeBtn');
-    const saveBtnText = document.getElementById('saveBtnText');
+  </script>
+  <script>
+/* page-turn.js: one page per date, side timeline, and a mood for each letter.
+   Load it AFTER the main <script>, just before </body>. */
+(() => {
+  const section = document.getElementById('letterSection');
+  const article = section.querySelector('article');
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-    if (saveKeepsakeBtn) {
-      saveKeepsakeBtn.addEventListener('click', () => {
-        audioSynth.playPopSound();
-        triggerBurst();
-        saveBtnText.textContent = 'Saved in Heart ♥';
-        saveKeepsakeBtn.classList.remove('bg-accent');
-        saveKeepsakeBtn.classList.add('bg-cobalt-bright');
-        setTimeout(() => {
-          saveBtnText.textContent = 'Save Keepsake';
-          saveKeepsakeBtn.classList.remove('bg-cobalt-bright');
-          saveKeepsakeBtn.classList.add('bg-accent');
-        }, 3000);
-      });
+  // One mood per letter, in order
+  const MOODS = [
+    { fx: 'rain',     sky: 'linear-gradient(#8fa3bd,#d5dde8)', paper: '#F4F7FB' }, // March 14
+    { fx: 'firefly',  sky: 'linear-gradient(#f3b58a,#fbe6cf)', paper: '#FFF9F1' }, // August 10
+    { fx: 'confetti', sky: 'linear-gradient(#f8c9c4,#fff1dc)', paper: '#FFF8F6' }, // November 10
+    { fx: 'stars',    sky: 'linear-gradient(#6f6aa8,#d9cfe8)', paper: '#F9F7FD' }, // December 14
+    { fx: 'snow',     sky: 'linear-gradient(#7f9cc9,#e6eefa)', paper: '#F6FAFF' }  // December 25
+  ];
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    #letterSection > header { padding-right: 56px; margin-bottom: 12px; }
+    .pt-article { display: block !important; padding: 0 !important; position: relative;
+      height: calc(100vh - 190px); height: calc(100dvh - 190px); min-height: 360px; }
+    .pt-article > div:first-child { z-index: 6; pointer-events: none; }
+    .pt-book { position: absolute; inset: 0; perspective: 1600px; }
+    .pt-page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 24px;
+      overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 28px 46px 32px 22px;
+      border-radius: 1rem; visibility: hidden; transform-origin: left center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .pt-page > * { flex-shrink: 0; }
+    .pt-page.is-visible { visibility: visible; }
+    .pt-dots { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); z-index: 7;
+      display: flex; flex-direction: column; gap: 6px; }
+    .pt-dot { width: 34px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font: 600 8px 'Source Code Pro', monospace; color: #8a8c99; text-transform: uppercase; }
+    .pt-dot i { width: 9px; height: 9px; border-radius: 99px; background: #CBD4FF; transition: all .3s; }
+    .pt-dot[aria-current="true"] { color: #153BA3; }
+    .pt-dot[aria-current="true"] i { background: #E85D4A; transform: scale(1.4); }
+    .pt-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px;
+      font: 600 11px 'Source Code Pro', monospace; color: #0B2368; }
+    .pt-nav button { width: 40px; height: 40px; border-radius: 99px; background: #fff; border: 1px solid #e5e7eb; font-size: 20px; }
+    .pt-nav button:disabled { opacity: .3; }
+    .pt-nav span { background: rgba(255,255,255,.85); padding: 6px 12px; border-radius: 99px; }
+    .pt-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+    #particleCanvas { transition: opacity .6s ease; }
+    body.pt-reading #particleCanvas { opacity: 0 !important; }
+    #ptWeather { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none;
+      opacity: 0; transition: opacity .7s ease; }
+  </style>`);
+
+  // ---------- Build the pages from the existing letters (the text is moved, not changed) ----------
+  const letters = [...article.querySelectorAll(':scope > section')];
+  const intro = article.querySelector(':scope > header');
+  const closing = article.querySelector(':scope > footer');
+  article.querySelectorAll(':scope > div[aria-hidden="true"]').forEach(el => el.remove());
+
+  const book = document.createElement('div');
+  book.className = 'pt-book';
+  const dates = letters.map(l => l.querySelector('span.font-mono').textContent.trim());
+  const pages = letters.map((letter, i) => {
+    const page = document.createElement('div');
+    page.className = 'pt-page';
+    page.style.background = (MOODS[i] || MOODS[0]).paper;
+    if (i === 0 && intro) page.appendChild(intro);
+    page.appendChild(letter);
+    if (i === letters.length - 1 && closing) page.appendChild(closing);
+    book.appendChild(page);
+    return page;
+  });
+  article.classList.add('pt-article');
+  article.appendChild(book);
+
+  const dots = document.createElement('nav');
+  dots.className = 'pt-dots';
+  dots.setAttribute('aria-label', 'Letter dates');
+  const dotList = dates.map((date, i) => {
+    const [month, day] = date.replace(',', '').split(' ');
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'pt-dot';
+    dot.setAttribute('aria-label', date);
+    const short = month.slice(0, 3) + (month === 'December' ? ' ' + day : '');
+    dot.innerHTML = `<i></i>${short}`;
+    dot.addEventListener('click', () => goTo(i));
+    dots.appendChild(dot);
+    return dot;
+  });
+  article.appendChild(dots);
+
+  const nav = document.createElement('div');
+  nav.className = 'pt-nav';
+  nav.innerHTML = '<button type="button" aria-label="Previous letter">‹</button><span aria-live="polite"></span><button type="button" aria-label="Next letter">›</button>';
+  const [prev, next] = nav.querySelectorAll('button');
+  const label = nav.querySelector('span');
+  article.after(nav);
+
+  // ---------- Backgrounds ----------
+  const skies = MOODS.map(m => {
+    const sky = document.createElement('div');
+    sky.className = 'pt-sky';
+    sky.style.background = m.sky;
+    document.body.prepend(sky);
+    return sky;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.id = 'ptWeather';
+  document.body.appendChild(canvas);
+  const g = canvas.getContext('2d');
+  let drops = [], fx = null, frame = null, swap = null;
+
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  addEventListener('resize', resize);
+  resize();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const CONFETTI = ['#E85D4A', '#F59E0B', '#2E60E8', '#ec7fa9'];
+
+  function draw(time) {
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    const w = canvas.width, h = canvas.height;
+    for (const d of drops) {
+      g.globalAlpha = 1;
+      g.beginPath();
+      if (fx === 'rain') {
+        d.y += d.s * 9; d.x -= d.s;
+        g.strokeStyle = 'rgba(60,90,140,.28)'; g.lineWidth = 1;
+        g.moveTo(d.x, d.y); g.lineTo(d.x - 2, d.y + 15); g.stroke();
+      } else if (fx === 'snow') {
+        d.y += d.s * .8; d.x += Math.sin(time / 1400 + d.p) * .35;
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.strokeStyle = 'rgba(120,150,205,.45)';
+        g.arc(d.x, d.y, d.r, 0, 7); g.fill(); g.stroke();
+      } else if (fx === 'confetti') {
+        d.y += d.s * .6; d.x += Math.sin(time / 900 + d.p) * .5;
+        g.globalAlpha = .45; g.fillStyle = CONFETTI[d.c];
+        g.fillRect(d.x, d.y, d.r * 2, d.r);
+      } else if (fx === 'firefly') {
+        d.y -= d.s * .2; d.x += Math.sin(time / 1100 + d.p) * .4;
+        g.globalAlpha = .25 + .35 * Math.abs(Math.sin(time / 800 + d.p));
+        g.fillStyle = '#F59E0B'; g.shadowColor = '#F59E0B'; g.shadowBlur = 10;
+        g.arc(d.x, d.y, d.r, 0, 7); g.fill(); g.shadowBlur = 0;
+      } else {
+        g.globalAlpha = .15 + .5 * Math.abs(Math.sin(time / 1200 + d.p));
+        g.fillStyle = '#fff6cf'; g.strokeStyle = 'rgba(111,106,168,.5)';
+        g.arc(d.x, d.y, d.r * .7, 0, 7); g.fill(); g.stroke();
+      }
+      if (d.y > h + 20) d.y = -20;
+      if (d.y < -20) d.y = h + 20;
+      if (d.x < -20) d.x = w + 20;
+      if (d.x > w + 20) d.x = -20;
     }
+    frame = requestAnimationFrame(draw);
+  }
+
+  function setMood(i) {
+    skies.forEach((sky, n) => { sky.style.opacity = n === i ? '1' : '0'; });
+    document.body.classList.toggle('pt-reading', i !== null);
+    clearTimeout(swap);
+    canvas.style.opacity = '0';
+    swap = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      if (i === null || calm()) return;
+      fx = (MOODS[i] || MOODS[0]).fx;
+      const count = { rain: 90, snow: 70, confetti: 35, firefly: 24, stars: 55 }[fx];
+      drops = Array.from({ length: count }, () => ({
+        x: rand(0, canvas.width), y: rand(0, canvas.height), r: rand(1.5, 4),
+        s: rand(.5, 1.4), p: rand(0, 6), c: Math.floor(rand(0, 4))
+      }));
+      canvas.style.opacity = '1';
+      frame = requestAnimationFrame(draw);
+    }, 500);
+  }
+
+  // ---------- Page turning ----------
+  let current = 0, flipping = false;
+
+  function refresh() {
+    dotList.forEach((dot, i) => dot.setAttribute('aria-current', i === current));
+    prev.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+    label.textContent = `${dates[current]} · ${current + 1} of ${pages.length}`;
+  }
+
+  // Fade paragraphs in as you scroll inside the current page
+  let watcher = null;
+  function reveal(page) {
+    watcher?.disconnect();
+    const items = page.querySelectorAll('section p, footer');
+    items.forEach(el => el.classList.remove('reveal', 'reveal-wait'));
+    if (calm() || !('IntersectionObserver' in window)) return;
+    watcher = new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach(e => {
+        e.target.classList.remove('reveal-wait');
+        watcher.unobserve(e.target);
+      });
+    }, { root: page });
+    const bottom = page.getBoundingClientRect().bottom;
+    [...items].filter(el => el.getBoundingClientRect().top > bottom).forEach(el => {
+      el.classList.add('reveal-wait');
+      el.offsetHeight;
+      el.classList.add('reveal');
+      watcher.observe(el);
+    });
+  }
+
+  async function goTo(i) {
+    if (flipping || i === current || i < 0 || i >= pages.length) return;
+    flipping = true;
+    const from = pages[current], to = pages[i], forward = i > current;
+    current = i;
+    to.classList.add('is-visible');
+    to.scrollTop = 0;
+    reveal(to);
+    refresh();
+    setMood(i);
+    if (!calm()) {
+      const leaf = forward ? from : to;
+      (forward ? to : from).style.zIndex = 1;
+      leaf.style.zIndex = 2;
+      const flat = { transform: 'rotateY(0deg)', filter: 'brightness(1)', boxShadow: '0 0 0 rgba(0,0,0,0)' };
+      const turned = { transform: 'rotateY(-100deg)', filter: 'brightness(.82)', boxShadow: '18px 0 30px rgba(11,35,104,.25)' };
+      await leaf.animate(forward ? [flat, turned] : [turned, flat],
+        { duration: 700, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' }).finished;
+    }
+    from.classList.remove('is-visible');
+    from.style.zIndex = to.style.zIndex = '';
+    flipping = false;
+  }
+
+  function reset() {
+    current = 0;
+    pages.forEach((p, i) => { p.classList.toggle('is-visible', i === 0); p.scrollTop = 0; });
+    refresh();
+  }
+
+  prev.addEventListener('click', () => goTo(current - 1));
+  next.addEventListener('click', () => goTo(current + 1));
+  addEventListener('keydown', e => {
+    if (section.classList.contains('hidden')) return;
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  // Swipe left/right, or tap the left/right edge of the page
+  let start = null, swiped = false;
+  book.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY }; swiped = false; });
+  book.addEventListener('pointercancel', () => { start = null; });
+  book.addEventListener('pointerup', e => {
+    if (!start || e.pointerType === 'mouse') return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swiped = true;
+      goTo(current + (dx < 0 ? 1 : -1));
+    }
+  });
+  book.addEventListener('click', e => {
+    if (swiped || e.target.closest('button') || String(getSelection())) return;
+    const box = book.getBoundingClientRect();
+    const at = (e.clientX - box.left) / box.width;
+    if (at > 0.75) goTo(current + 1);
+    else if (at < 0.2) goTo(current - 1);
+  });
+
+  // ---------- Hook into the envelope animations ----------
+  // Called by openEnvelope() before it builds the unfolding paper
+  window.prepareReveal = () => { reset(); reveal(pages[0]); };
+
+  // Keep the folding paper showing the same scroll position as the real page
+  const fold = window.buildFoldedPaper;
+  window.buildFoldedPaper = (...args) => {
+    const result = fold(...args);
+    queueMicrotask(() => {
+      result.paper.querySelectorAll('.pt-book').forEach(copy => {
+        [...copy.children].forEach((p, i) => { p.scrollTop = pages[i].scrollTop; });
+      });
+    });
+    return result;
+  };
+
+  let wasHidden = true;
+  new MutationObserver(() => {
+    const hidden = section.classList.contains('hidden');
+    if (hidden === wasHidden) return;
+    wasHidden = hidden;
+    if (!hidden && calm()) reset();
+    setMood(hidden ? null : current);
+  }).observe(section, { attributes: true, attributeFilter: ['class'] });
+
+  reset();
+})();
   </script>
 </body>
 </html>
