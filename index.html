@@ -221,6 +221,56 @@
     .reveal { transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal-wait { opacity: 0; transform: translateY(18px); }
 
+    /* ---------- Envelope styling: gold trim, depth, wax ---------- */
+    .envelope-stage { animation: env-float 6s ease-in-out infinite; }
+    .envelope-stage.is-opening { animation-play-state: paused; }
+    .envelope-stage::before {
+      content: ''; position: absolute; inset: -22% -16%; z-index: -1; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(46,96,232,.38), rgba(232,93,74,.14) 55%, transparent);
+      animation: env-glow 4s ease-in-out infinite;
+    }
+    .envelope-card {
+      background: repeating-linear-gradient(45deg, transparent 0 11px, rgba(245,200,110,.16) 11px 12px),
+                  linear-gradient(#071a52, #0B2368);
+      box-shadow: 0 28px 45px -18px rgba(11,35,104,.65), 0 0 0 1px rgba(245,200,110,.55);
+    }
+    .envelope-left   { background: linear-gradient(100deg, #0c2670, #1d47bd); opacity: 1; }
+    .envelope-right  { background: linear-gradient(260deg, #0c2670, #1d47bd); }
+    .envelope-bottom { background: linear-gradient(to top, #1b43b8, #3a6cf0); box-shadow: none; }
+    .envelope-flap   { background: linear-gradient(160deg, #1f55e0, #0038B1 55%, #0a2a86); box-shadow: none; }
+    .envelope-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none;
+      stroke: #f3cd7a; stroke-width: 1.4; pointer-events: none; }
+    .envelope-lines path { vector-effect: non-scaling-stroke; }
+    .envelope-lines .faint { opacity: .45; }
+    .envelope-name { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center;
+      font-family: 'Great Vibes', cursive; font-size: 1.55rem; line-height: 1; color: #fbe3ae;
+      text-shadow: 0 1px 3px rgba(7,26,82,.8); }
+    .envelope-pocket::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%);
+      transform: translateX(-100%); animation: env-shine 5s ease-in-out infinite;
+    }
+    .wax-seal {
+      border: 0;
+      border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+      background: radial-gradient(circle at 34% 28%, #ff9a85, #E85D4A 42%, #a92f20 100%);
+      box-shadow: 0 8px 16px rgba(7,26,82,.5), inset 0 -4px 7px rgba(90,15,8,.55), inset 0 3px 5px rgba(255,220,210,.6);
+    }
+    .wax-seal::before {
+      content: ''; position: absolute; inset: 7px; border-radius: 9999px; pointer-events: none;
+      border: 1.5px solid rgba(255,225,200,.55);
+      box-shadow: 0 1px 3px rgba(90,15,8,.5), inset 0 1px 3px rgba(90,15,8,.5);
+    }
+    .env-star { position: absolute; z-index: 50; color: #F59E0B; pointer-events: none;
+      animation: env-twinkle 2.4s ease-in-out infinite; }
+    @keyframes env-float   { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+    @keyframes env-glow    { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+    @keyframes env-shine   { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+    @keyframes env-twinkle { 0%, 100% { opacity: .2; scale: .7; } 50% { opacity: 1; scale: 1.15; } }
+    @media (prefers-reduced-motion: reduce) {
+      .envelope-stage, .envelope-stage::before, .envelope-pocket::after, .env-star { animation: none; }
+    }
+
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary min-h-screen relative overflow-x-hidden paper-texture">
@@ -262,6 +312,11 @@
         <!-- 3D Envelope Stage -->
         <div id="envelopeStage" class="envelope-stage w-full max-w-xs relative my-2">
 
+          <span class="env-star" aria-hidden="true" style="left:-18px; top:4%; font-size:20px">✦</span>
+          <span class="env-star" aria-hidden="true" style="right:-16px; top:30%; font-size:14px; animation-delay:.8s">✦</span>
+          <span class="env-star" aria-hidden="true" style="left:-10px; bottom:6%; font-size:13px; animation-delay:1.5s">✦</span>
+          <span class="env-star" aria-hidden="true" style="right:6px; bottom:-20px; font-size:18px; animation-delay:.4s">✦</span>
+
           <!-- Sparkles Effect on Open -->
           <div id="sparkleBurst" class="pointer-events-none absolute -top-10 inset-x-0 flex justify-around opacity-0 z-40 transition-opacity duration-500" aria-hidden="true">
             <span class="material-symbols-outlined text-accent text-3xl animate-bounce">auto_awesome</span>
@@ -287,16 +342,27 @@
             </div>
 
             <!-- Envelope Pocket (Cobalt Folds) -->
-            <div class="absolute inset-0 rounded-2xl overflow-hidden z-20 pointer-events-none">
+            <div class="envelope-pocket absolute inset-0 rounded-2xl overflow-hidden z-20 pointer-events-none">
               <!-- Left & Right Folds -->
               <div class="envelope-left absolute inset-0 bg-cobalt-deep opacity-95"></div>
               <div class="envelope-right absolute inset-0 bg-cobalt-deep"></div>
               <!-- Bottom Fold -->
               <div class="envelope-bottom absolute inset-0 bg-cobalt-bright shadow-inner"></div>
+              <svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 100 L50 44 L100 100"/>
+                <path class="faint" d="M4 100 L50 49 L96 100"/>
+                <path class="faint" d="M0 0 L34 33 M100 0 L66 33"/>
+              </svg>
+              <span class="envelope-name">for Rhian</span>
             </div>
 
             <!-- Top Flap -->
-            <div class="envelope-flap absolute inset-0 rounded-t-2xl bg-light-primary shadow-lg z-30 pointer-events-none"></div>
+            <div class="envelope-flap absolute inset-0 rounded-t-2xl bg-light-primary shadow-lg z-30 pointer-events-none">
+              <svg class="envelope-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 L50 64 L100 0"/>
+                <path class="faint" d="M6 1.5 L50 58 L94 1.5"/>
+              </svg>
+            </div>
 
             <!-- Coral Wax Seal with Initial 'R' -->
             <div class="wax-seal absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 rounded-full bg-accent text-white shadow-xl border-2 border-white/30 flex flex-col items-center justify-center group-hover:scale-110 group-active:scale-95">
